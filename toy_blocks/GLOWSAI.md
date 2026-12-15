@@ -23,9 +23,14 @@ In every new terminal: `source toy_blocks/env.sh` (run it on the HOST first, so
 
 ## 1. Instance
 
-Create an **RTX 4090 or L40S** instance (not A100/H100: no RT cores). SSH in,
-run `/opt/TurboVNC/bin/vncpasswd`, connect with TightVNC Viewer to the host and
-VNC port shown in GlowsAI. In the VNC terminal:
+Log in at <https://platform.glows.ai/team/login>. **Create New** -> Pay-as-you-go,
+GPU, **NVIDIA GeForce RTX 4090** (or L40S; not A100/H100: no RT cores) ->
+Official images, type *Virtual Machine* -> **Isaac Sim 5.1.0 Isaac Lab 2.3.2**
+(Ubuntu 24.04, driver 580, Docker + NVIDIA Container Toolkit) -> Complete Checkout.
+In **My Instances**, wait for *Running*; the *Access* tab gives the SSH command,
+password, and the *VNC Port 5901* address. SSH in, run
+`/opt/TurboVNC/bin/vncpasswd`, connect with TightVNC Viewer to the VNC address.
+In the VNC terminal:
 
 ```bash
 su - glows
