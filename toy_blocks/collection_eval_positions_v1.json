@@ -1,0 +1,12 @@
+{
+  "profile": "toy-blocks-eval-positions-v1",
+  "status": "proposed_unexecuted",
+  "task_id": "HCIS-ToyBlocksCollection-SingleArm-v0",
+  "source_eval": "eval/toy_blocks_collection_eval.py",
+  "min_distance_m": 0.08,
+  "objects": {
+    "green_block": {"position": [3.45, 0.82, 0.45], "offset_ranges": {"x": [-0.03, 0.03], "y": [-0.03, 0.03], "z": [0.0, 0.0]}},
+    "blue_block": {"position": [3.33, 0.82, 0.45], "offset_ranges": {"x": [-0.03, 0.03], "y": [-0.03, 0.03], "z": [0.0, 0.0]}},
+    "red_block": {"position": [3.39, 0.72, 0.45], "offset_ranges": {"x": [-0.03, 0.03], "y": [-0.03, 0.03], "z": [0.0, 0.0]}}
+  }
+}
