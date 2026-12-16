@@ -20,6 +20,8 @@ set -o pipefail
 # and record the change in the report.
 export TRAIN_BATCH="${TRAIN_BATCH:-8}"
 export TRAIN_STEPS="${TRAIN_STEPS:-10000}"
+# W&B records the loss curves the report needs; run `wandb login` once first.
+export TRAIN_WANDB="${TRAIN_WANDB:-true}"
 
 train_one() {
   local data="$1" job="$2"
@@ -33,9 +35,9 @@ train_one() {
     --policy.chunk_size=50 --policy.n_action_steps=50 \
     --policy.push_to_hub=false \
     --batch_size="$TRAIN_BATCH" --num_workers=4 --steps="$TRAIN_STEPS" --save_freq=5000 \
-    --eval_freq=0 --seed=7 --wandb.enable=false \
+    --eval_freq=0 --seed=7 --wandb.enable="$TRAIN_WANDB" --wandb.project=toy-blocks \
     --output_dir="outputs/train/$job" --job_name="$job"
 }
 
 echo "HF_USER=$HF_USER TASK=$TASK BASE_DATA=$BASE_DATA IMP_DATA=$IMP_DATA"
-echo "TRAIN_BATCH=$TRAIN_BATCH TRAIN_STEPS=$TRAIN_STEPS  logs -> $LOGS"
+echo "TRAIN_BATCH=$TRAIN_BATCH TRAIN_STEPS=$TRAIN_STEPS TRAIN_WANDB=$TRAIN_WANDB  logs -> $LOGS"
