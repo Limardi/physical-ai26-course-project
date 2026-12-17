@@ -1,0 +1,161 @@
+# Toy Blocks Collection: team handoff
+
+Read this first. It records what the team has done, where every result is,
+and what is left. Commands are in `GLOWSAI.md` (setup) and below (next steps).
+
+## The project
+
+- Course: Physical AI (TAICA), final project, **Entry Level**, task
+  **Toy Blocks Collection**. Team of 6.
+- Task id `HCIS-ToyBlocksCollection-SingleArm-v0`. A Franka arm must put 3 blocks
+  (green, blue, red) into `storage_box` within 60 s. Official evaluation:
+  `eval/toy_blocks_collection_eval.py` (do not edit it), 50 trials, seed 42.
+- Pipeline: scripted teacher records demos (`scripts/datagen/generate.py`, saves
+  successful episodes only) -> coverage check (`scripts/store.py`) -> train ACT
+  (`lerobot-train`, via `train_one` in `env.sh`) -> evaluate (`scripts/rollout.py`,
+  here wrapped by `toy_blocks/rollout_video.py` to save one MP4 per trial).
+- Policy: ACT (Action Chunking with Transformers), 52M parameters, ResNet18
+  backbone, chunk size 50. Camera images + joint state in, joint actions out.
+  No language input; it is not a VLA.
+- Deadlines: report and slides **21 Dec 2026, 12:00**; presentation 22 Dec, 09:00.
+
+### What is graded
+
+Data quality; policy performance (success rate); rigour and reproducibility;
+coverage and generalisation analysis; failure analysis with evidence-based
+improvement; report; presentation. The report must contain:
+
+- data visualisation made with the provided tool (`lerobot-dataset-viz`);
+- the coverage spec and why it was chosen; coverage figures;
+- success inside vs outside the covered area (`store.py compare`);
+- training loss curves;
+- success rate over N trials, with the success criterion stated;
+- rollout screenshots; discussion;
+- work distribution in %, summing to 100;
+- **public** links to the Hugging Face datasets, the best checkpoint, and GitHub.
+
+The leaderboard (private unseen layouts) is probably not run.
+
+## Key finding so far
+
+The scripted teacher's default block layout
+(`packages/simulator/src/simulator/tasks/toy_blocks_collection/toy_blocks_collection_env_cfg.py`)
+does not match the evaluation layout:
+
+| Block | Collection default (±5 cm) | Evaluation (±3 cm) |
+|---|---|---|
+| green | (3.25, 0.95) | (3.45, 0.82) |
+| blue | (3.40, 0.80) | (3.33, 0.82) |
+| red | (3.50, 0.90) | (3.39, 0.72) |
+
+Even the colour order differs (green and red move over 20 cm). A policy trained
+on the default layout has never seen the evaluation positions, which is why the
+baseline scores 0%. Round 2 recorded data in the evaluation layout instead
+(`toy_blocks/collection_eval_positions_v1.json` + `toy_blocks/generate_positions.py`).
+
+Coverage spec: `toy_blocks/object_pose_eval_v1.ttl`. Per block, the evaluation
+area is split into 3 cm cells (4 cells per block, 12 in total), each needing at
+least 2 episodes.
+
+## Results so far
+
+| Step | Result |
+|---|---|
+| Baseline data (default layout), 100 attempts | **65 episodes** saved, 2,425 frames each. Coverage **NOT met, 0/12 cells** |
+| Baseline ACT, 10k steps, batch 8 | Loss 7.15 -> 0.108. 13.5 min on L40S. Quick tests 0/5 and 0/3 |
+| Baseline ACT, 50k steps, batch 8 | 1 h 09 min on L40S. **Official evaluation: 0/50 (0%)** |
+| Round 2 data (evaluation layout), 64 attempts, 4 envs, seed 7 | **47 episodes** saved (73%). Coverage **met, 12/12 cells** |
+| v2 ACT on round 2 data | **Not trained yet** (next step) |
+
+Training used W&B off (`TRAIN_WANDB=false`; W&B init timed out on the VM), so
+loss values come from the training logs, not W&B.
+
+## Where everything is (Hugging Face, account `VLimardi`)
+
+| Repo | Type | Contents |
+|---|---|---|
+| `VLimardi/toy-blocks-baseline-v1` | dataset | Baseline data, 65 episodes |
+| `VLimardi/toy-blocks-position-v2` | dataset | Round 2 data, 47 episodes |
+| `VLimardi/toy-blocks-act-baseline-v1` | model | Baseline ACT 50k (`pretrained_model` only) |
+| `VLimardi/toy-blocks-act-baseline-10k` | model | Baseline ACT 10k |
+| `VLimardi/toy-blocks-results` | dataset | `logs/` (recording, training, evaluation logs), `stores/` (coverage results + figures), `rollout_logs/` (per-trial `.jsonl`), `rollout_videos/` (one MP4 per trial) |
+
+Code: GitHub `Limardi/physical-ai26-course-project`, branch `toy-blocks-glowsai`.
+
+Useful files inside `toy-blocks-results`:
+
+- `logs/baseline-training-50k.txt`: training loss for the 50k run.
+- `logs/baseline-evaluation.txt`: the 0/50 evaluation.
+- `logs/improved-recording.txt`: round 2 recording (47 success, 17 fail).
+- `stores/toy-blocks-baseline-v1/figures/`, `stores/toy-blocks-position-v2/figures/`:
+  coverage figures, one per block.
+- `rollout_videos/<timestamp>/epNNN_<status>.mp4`: front and wrist camera side by
+  side; the newest timestamp folder is the 50-trial baseline evaluation.
+
+Download, e.g.: `hf download VLimardi/toy-blocks-results --repo-type dataset --local-dir results`.
+
+## What is left
+
+### A. GPU work (one person, new GlowsAI instance)
+
+The first instance was released after uploading. Credits: about 18 left at
+0.83/h on L40S. Setup takes about 1 hour (`GLOWSAI.md`, steps 1-2).
+
+1. Get the round 2 data:
+   `hf download VLimardi/toy-blocks-position-v2 --repo-type dataset --local-dir datasets/VLimardi/toy-blocks-position-v2`
+2. Train v2 with the **same settings** as the baseline (HOST, inside tmux):
+   ```bash
+   export HF_USER=VLimardi; source toy_blocks/env.sh
+   TRAIN_WANDB=false TRAIN_STEPS=50000 train_one "$IMP_DATA" toy-blocks-act-position-v2 \
+     2>&1 | tee "$LOGS/improved-training.txt"      # about 70 min on L40S
+   ```
+3. Official evaluation with videos (about 1.5-2 h):
+   ```bash
+   docker exec -it isaaclab-glowsai-l40s bash toy_blocks/run_eval.sh \
+     outputs/train/toy-blocks-act-position-v2/checkpoints/last/pretrained_model improved-evaluation
+   ```
+4. Coverage comparison for both models (HOST):
+   ```bash
+   uv run python scripts/store.py ingest --dataset datasets/VLimardi/toy-blocks-position-v2 --task $TASK --name toy-blocks-position-v2
+   uv run python scripts/store.py compare --store stores/toy-blocks-position-v2 --spec $SPEC \
+     --rollout-log outputs/rollout/<v2 eval>.jsonl --json $LOGS/improved-comparison.json
+   ```
+   Do the same for the baseline (`stores/toy-blocks-baseline-v1` + the baseline
+   evaluation `.jsonl` from `rollout_logs/`).
+5. Upload the v2 model and new logs/videos to Hugging Face, make them public,
+   then **Release** the instance (Release deletes the disk: upload first).
+
+### B. Work without a GPU (can start now, in parallel)
+
+- Loss curves: parse `logs/baseline-training-50k.txt` (and later
+  `improved-training.txt`) and plot loss vs step.
+- Coverage figures: copy from `stores/*/figures/`; explain the spec rationale.
+- Failure analysis: watch `rollout_videos/` and classify why each trial failed
+  (e.g. never reaches a block, wrong block, drops it, misses the box, times out).
+  Take rollout screenshots from the videos.
+- Data visualisation: `lerobot-dataset-viz` on one episode of each dataset.
+- Report and slides: method, the layout-mismatch finding, results table,
+  before/after comparison, discussion, work distribution (%), public links.
+
+## Pitfalls already hit (save time)
+
+- `scripts/rollout.py` crashes with `'NoneType' object has no attribute
+  'get_keyboard'` when there is no display. Use `toy_blocks/rollout_video.py
+  ... --headless` (or `run_eval.sh`), which stubs the keyboard and saves videos.
+- W&B init timed out on the VM: train with `TRAIN_WANDB=false`; delete the empty
+  output folder before retrying (`train_one` refuses an existing job name).
+- Files written inside the container belong to root: `make fix-perms
+  CONTAINER_NAME=isaaclab-glowsai-l40s`, or
+  `docker exec isaaclab-glowsai-l40s chown -R 1000:1000 /workspace/physicalai/<dir>`.
+- `generate.py` saves only successful episodes: "N attempts" gives fewer episodes.
+- Run long jobs in `tmux`; Ctrl+C in a terminal kills the run (copy with Ctrl+Shift+C).
+- Idle instances still bill. There is no Stop button; Release deletes the disk.
+- `toy_blocks/run_record_positions.sh` hardcodes `HF_USER=VLimardi` by default.
+
+## Rules
+
+- Never commit tokens, datasets or checkpoints to GitHub (course rule 7.2).
+  Datasets and models go to Hugging Face.
+- Do not edit `eval/toy_blocks_collection_eval.py`.
+- Keep training settings identical between the baseline and v2 so the
+  comparison is fair; note any change in the report.
