@@ -17,9 +17,24 @@ and what is left. Commands are in `GLOWSAI.md` (setup) and below (next steps).
 - Policy: ACT (Action Chunking with Transformers), 52M parameters, ResNet18
   backbone, chunk size 50. Camera images + joint state in, joint actions out.
   No language input; it is not a VLA.
-- Deadlines: report and slides **21 Dec 2026, 12:00**; presentation 22 Dec, 09:00.
+### NTHU rules (NTU COOL announcements, 4/11/14 Dec 2026; these override the spec PDF)
 
-### What is graded
+- **Entry Level only.** The Advanced Level and the leaderboard are not evaluated for NTHU.
+- **Submit by 21 Dec 2026, 12:00 (noon)** on NTU COOL, NTHU satellite course,
+  assignment *Course Project: Robot Learning from Evaluation Feedback* (file upload):
+  the report PDF **and the presentation slides (PPT)**.
+- **In-person presentation 22 Dec 2026, 09:00-12:00, Room 128, C.L. Liu Building
+  (Old EECS Building). Attendance is mandatory for every member.**
+- NTHU grading: technical report 40% (single English PDF, follows the spec);
+  group presentation 30% (**5 minutes**, English; **2 members are picked at random
+  on the spot**, so everyone must be able to present it; cover task description,
+  method, key learnings); individual Q&A 30% (10 minutes per group, **one question
+  per student**, so everyone must understand the whole pipeline). 15 minutes per group.
+- Repository hotfix (14 Dec: joint damping 10 everywhere, per-episode seeding):
+  this branch already includes it (upstream `60e3e6e`), so all our data and
+  evaluations use the fixed code.
+
+### What is graded (spec PDF)
 
 Data quality; policy performance (success rate); rigour and reproducibility;
 coverage and generalisation analysis; failure analysis with evidence-based
@@ -34,7 +49,7 @@ improvement; report; presentation. The report must contain:
 - work distribution in %, summing to 100;
 - **public** links to the Hugging Face datasets, the best checkpoint, and GitHub.
 
-The leaderboard (private unseen layouts) is probably not run.
+Spec report limit: at most 15 pages including references and appendices.
 
 ## Key finding so far
 
@@ -98,7 +113,7 @@ Download, e.g.: `hf download VLimardi/toy-blocks-results --repo-type dataset --l
 
 ### A. GPU work (one person, new GlowsAI instance)
 
-The first instance was released after uploading. Credits: about 18 left at
+Everything from the first instance is uploaded, so it can be released. Credits: about 18 left at
 0.83/h on L40S. Setup takes about 1 hour (`GLOWSAI.md`, steps 1-2).
 
 1. Get the round 2 data:
@@ -136,6 +151,14 @@ The first instance was released after uploading. Credits: about 18 left at
 - Data visualisation: `lerobot-dataset-viz` on one episode of each dataset.
 - Report and slides: method, the layout-mismatch finding, results table,
   before/after comparison, discussion, work distribution (%), public links.
+
+### C. Getting started as a teammate
+
+- Code: `git clone -b toy-blocks-glowsai https://github.com/Limardi/physical-ai26-course-project.git`
+- Results (no GPU needed): `pip install -U huggingface_hub`, then
+  `hf download VLimardi/toy-blocks-results --repo-type dataset --local-dir results`.
+- GPU work: ask the team leader for the GlowsAI login, then follow `GLOWSAI.md`
+  and section A. Never paste passwords or tokens into chat, code or the report.
 
 ## Pitfalls already hit (save time)
 
