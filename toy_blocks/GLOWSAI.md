@@ -125,6 +125,25 @@ for both runs. If it runs out of memory, `export TRAIN_BATCH=4` and keep it for 
 python scripts/rollout.py --task eval/toy_blocks_collection_eval.py \
   --policy_type lerobot-act \
   --policy_checkpoint_path outputs/train/toy-blocks-act-baseline-v1/checkpoints/last/pretrained_model \
+  --device cuda --enable_cameras --num_envs 1 \
+  --eval_rounds 50 --seed 42 \
+  2>&1 | tee "$LOGS/baseline-evaluation.txt"
+```
+
+Do not add `--headless`: `rollout.py` always opens an app window for its keyboard
+controller (line 272) and fails with `'NoneType' object has no attribute
+'get_keyboard'` without a display. Run it from a terminal on the VNC desktop, or
+`export DISPLAY=:1` first.
+
+**With a video of every episode (preferred).** `toy_blocks/rollout_video.py` runs the
+same `rollout.py` (same scoring, seed and log) and writes
+`outputs/rollout_videos/<timestamp>/ep<NNN>_<status>.mp4` (front | wrist cameras,
+30 fps; NNN = the log's 0-based `episode`). It also works with `--headless`:
+
+```bash
+python toy_blocks/rollout_video.py -- --task eval/toy_blocks_collection_eval.py \
+  --policy_type lerobot-act \
+  --policy_checkpoint_path outputs/train/toy-blocks-act-baseline-v1/checkpoints/last/pretrained_model \
   --device cuda --enable_cameras --headless --num_envs 1 \
   --eval_rounds 50 --seed 42 \
   2>&1 | tee "$LOGS/baseline-evaluation.txt"
