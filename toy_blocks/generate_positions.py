@@ -1,4 +1,4 @@
-"""Opt-in, collection-only position overrides; --print-plan never imports Isaac.
+"""Opt-in, collection-only position (and optional lighting) overrides; --print-plan never imports Isaac.
 
 The supplied generate.py accepts only its three registered task IDs. This
 adapter leaves that script, state machine and evaluation files unchanged.
@@ -31,6 +31,12 @@ def read_profile(path: Path) -> dict:
             assert len(bounds) == 2 and all(math.isfinite(x) for x in bounds)
             assert bounds[0] <= bounds[1]
         assert obj["offset_ranges"]["z"] == [0.0, 0.0]
+    lighting = profile.get("lighting")
+    if lighting is not None:
+        if set(lighting) != {"intensity_range", "color_temperature_range"}:
+            raise ValueError("lighting needs exactly intensity_range and color_temperature_range")
+        for bounds in lighting.values():
+            assert len(bounds) == 2 and all(math.isfinite(x) for x in bounds) and 0 < bounds[0] <= bounds[1]
     return profile
 
 
@@ -53,6 +59,16 @@ def apply_positions(cfg, profile: dict):
         name: {axis: tuple(bounds) for axis, bounds in values["offset_ranges"].items()}
         for name, values in profile["objects"].items()
     }
+    lighting = profile.get("lighting")
+    if lighting is not None:
+        lights = [event for event in events
+                  if getattr(getattr(event, "func", None), "__name__", "") == "randomize_light"
+                  and getattr(event.params.get("asset_cfg"), "name", None) == "rect_light"]
+        if len(lights) != 1:
+            raise ValueError("Expected exactly one rect_light randomization event")
+        lights[0].params["intensity_range"] = tuple(lighting["intensity_range"])
+        lights[0].params["color_temperature_range"] = tuple(lighting["color_temperature_range"])
+        print(f"[generate_positions] rect_light set to {lighting}", flush=True)
     return cfg
 
 

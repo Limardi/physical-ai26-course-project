@@ -182,3 +182,17 @@ Everything from the first instance is uploaded, so it can be released. Credits: 
 - Do not edit `eval/toy_blocks_collection_eval.py`.
 - Keep training settings identical between the baseline and v2 so the
   comparison is fair; note any change in the report.
+
+## Agreed plan (19 Dec): v2, v2+v3, re-planning
+
+All commands from the repository root. `docker exec -it isaaclab-glowsai-l40s bash` for the container ones.
+
+1. Host: `hf download VLimardi/toy-blocks-position-v2 --repo-type dataset --local-dir datasets/VLimardi/toy-blocks-position-v2`
+2. Container, at the same time on one GPU:
+   - train v2: `export HF_USER=VLimardi; source toy_blocks/env.sh; TRAIN_WANDB=false TRAIN_STEPS=50000 train_one "$IMP_DATA" toy-blocks-act-position-v2 2>&1 | tee "$LOGS/v2-training.txt"`
+   - record v3: `bash toy_blocks/run_record_v3.sh 64` (copies v2 to `toy-blocks-position-v2v3`, then appends episodes with ±5 cm positions and the evaluation's lighting 2500–8000, 3000–6500 K; profile `collection_eval_positions_v3.json`)
+3. Evaluate v2: `bash toy_blocks/run_eval.sh outputs/train/toy-blocks-act-position-v2/checkpoints/last/pretrained_model v2-evaluation`
+4. Train v2+v3: `TRAIN_WANDB=false TRAIN_STEPS=50000 train_one "$V2V3_DATA" toy-blocks-act-position-v2v3 2>&1 | tee "$LOGS/v2v3-training.txt"`
+5. Evaluate v2+v3 the same way (`v2v3-evaluation`), then the better model with re-planning every 10 steps: `bash toy_blocks/run_eval.sh <ckpt> <best>-h10-evaluation 10`
+6. Coverage: `store.py ingest` the v2v3 dataset and `verify` it against both `object_pose_eval_v1.ttl` (eval area) and `object_pose_eval_v3.ttl` (wider ±5 cm area).
+7. Upload datasets, models, logs and videos to Hugging Face, then release the instance.

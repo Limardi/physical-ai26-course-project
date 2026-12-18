@@ -1,0 +1,38 @@
+# Wider object-position spec for the v3 data: evaluation nominal +/-0.05 m (eval itself uses +/-0.03 m).
+# Same nominal positions as object_pose_eval_v1.ttl; 2 x 2 cells of 5 cm.
+# Frame: env-local metres, matching object_position.<name> in the dataset.
+# Tunable starting assumptions: 2 x 2 cells (5 cm per side), >=2 successful
+# recorded episodes per cell, separately for each of ALL THREE objects.
+# At least 8 successful episodes are necessary, not sufficient; the same
+# episodes contribute to each object's marginal grid. This is not joint coverage,
+# a private-eval guarantee, or a claim that any data has been recorded.
+# Keep this spec fixed across the baseline/improved comparison.
+@prefix cp: <http://taica.course/cp/ontology#> .
+@prefix spec: <http://taica.course/cp/spec/toy-blocks-position-v3#> .
+
+spec:axis a cp:ObjectPoseAxis ;
+    cp:hasRequirement spec:green_requirement, spec:blue_requirement, spec:red_requirement .
+
+spec:green_requirement a cp:ObjectPositionRequirement ;
+    cp:hasTaskObject spec:green_block ; cp:hasAreaConfiguration spec:green_area ;
+    cp:minEpisodesPerCell 2 .
+spec:green_block a cp:TaskObject ; cp:name "green_block" .
+spec:green_area a cp:AreaConfiguration ; cp:hasCoverageGrid spec:green_grid ;
+    cp:areaXMin 3.40 ; cp:areaXMax 3.50 ; cp:areaYMin 0.77 ; cp:areaYMax 0.87 .
+spec:green_grid a cp:CoverageGrid ; cp:numCellW 2 ; cp:numCellH 2 .
+
+spec:blue_requirement a cp:ObjectPositionRequirement ;
+    cp:hasTaskObject spec:blue_block ; cp:hasAreaConfiguration spec:blue_area ;
+    cp:minEpisodesPerCell 2 .
+spec:blue_block a cp:TaskObject ; cp:name "blue_block" .
+spec:blue_area a cp:AreaConfiguration ; cp:hasCoverageGrid spec:blue_grid ;
+    cp:areaXMin 3.28 ; cp:areaXMax 3.38 ; cp:areaYMin 0.77 ; cp:areaYMax 0.87 .
+spec:blue_grid a cp:CoverageGrid ; cp:numCellW 2 ; cp:numCellH 2 .
+
+spec:red_requirement a cp:ObjectPositionRequirement ;
+    cp:hasTaskObject spec:red_block ; cp:hasAreaConfiguration spec:red_area ;
+    cp:minEpisodesPerCell 2 .
+spec:red_block a cp:TaskObject ; cp:name "red_block" .
+spec:red_area a cp:AreaConfiguration ; cp:hasCoverageGrid spec:red_grid ;
+    cp:areaXMin 3.34 ; cp:areaXMax 3.44 ; cp:areaYMin 0.67 ; cp:areaYMax 0.77 .
+spec:red_grid a cp:CoverageGrid ; cp:numCellW 2 ; cp:numCellH 2 .

@@ -11,6 +11,7 @@ export HF_USER="${HF_USER:-local}"
 export TASK=HCIS-ToyBlocksCollection-SingleArm-v0
 export BASE_DATA=toy-blocks-baseline-v1
 export IMP_DATA=toy-blocks-position-v2
+export V2V3_DATA=toy-blocks-position-v2v3
 export SPEC=toy_blocks/object_pose_eval_v1.ttl
 export LOGS=toy_blocks/logs
 mkdir -p "$LOGS"
@@ -39,5 +40,5 @@ train_one() {
     --output_dir="outputs/train/$job" --job_name="$job"
 }
 
-echo "HF_USER=$HF_USER TASK=$TASK BASE_DATA=$BASE_DATA IMP_DATA=$IMP_DATA"
+echo "HF_USER=$HF_USER TASK=$TASK BASE_DATA=$BASE_DATA IMP_DATA=$IMP_DATA V2V3_DATA=$V2V3_DATA"
 echo "TRAIN_BATCH=$TRAIN_BATCH TRAIN_STEPS=$TRAIN_STEPS TRAIN_WANDB=$TRAIN_WANDB  logs -> $LOGS"
