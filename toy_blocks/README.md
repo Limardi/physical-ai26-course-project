@@ -83,7 +83,7 @@ least 2 episodes.
 | v2 ACT, 50k steps, batch 8 (47 demos) | Loss 0.037. **Official evaluation: 12/50 (24%)** |
 | v3 data (±5 cm, full evaluation lighting) | 49 new episodes; v2+v3 dataset = **96 episodes**. Coverage met: positions 12/12 (both specs), lighting 9/9 |
 | v2 with re-planning every 10 steps | 0/28, stopped early (robot barely moves) |
-| v2+v3 ACT, 50k steps, batch 8 (96 demos) | **Official evaluation running: 10/35 so far** |
+| v2+v3 ACT, 50k steps, batch 8 (96 demos) | **Official evaluation: 13/50 (26%)** |
 
 All official evaluations: 50 trials, seed 42, on the RTX 5090 server. See
 "Results 19 Dec" below for the analysis.
@@ -215,7 +215,7 @@ RTX 5070 and 2/20 on the 5090.
 |---|---|---|---|---|
 | Baseline | 65 (default layout) | 157,625 | ~2.5 | 0/50 |
 | v2 | 47 | 113,975 | ~3.5 | 12/50 (24%) |
-| v2+v3 | 96 | 232,800 | ~1.7 | 10/35 so far (running) |
+| v2+v3 | 96 | 232,800 | ~1.7 | 13/50 (26%) |
 
 Findings (from the rollout videos; `toy_blocks/blocks_in_box.py` counts blocks
 in the box on each video's last front frame):
@@ -225,9 +225,12 @@ in the box on each video's last front frame):
 - **The first grasp is the bottleneck.** Typical failure: the gripper lands a
   few cm off, nudges or rotates the bridge, then hovers until the 60 s timeout.
   No demo shows a rotated bridge or a retry.
-- **Lighting matters, mostly brightness.** v2 (all 50): dark 1/14, medium 8/22
-  (its training range), bright 3/14. On the same first 29 trials v2+v3 scored
-  9/29 vs v2 5/29, gaining most in dark, warm and cool light.
+- **More data and full lighting barely helped overall.** Same 50 trials: v2+v3
+  13/50 vs v2 12/50. Both solved 7; v2+v3 alone solved 6, v2 alone 5. (After 29
+  trials it looked like 9 vs 5; the last 21 trials evened it out.)
+- **Lighting: small shift, not a fix.** Dark light: v2 1/14 -> v2+v3 3/14; cool
+  light: 2/13 -> 4/13; medium brightness (v2's training range): 8/22 -> 7/22.
+  The per-cell numbers are small, so treat these as trends.
 - **Re-planning every 10 steps** (`run_eval.sh <ckpt> <name> 10`) made it worse.
 
 Possible next runs: action chunk 100 (ACT paper default), temporal ensembling,
