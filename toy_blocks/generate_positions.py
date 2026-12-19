@@ -78,6 +78,7 @@ def main() -> None:
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--print-plan", action="store_true", help="Read/validate JSON only; no simulator import")
     mode.add_argument("--execute-sim", action="store_true", help="Future runtime only, after consent/renderer setup")
+    parser.add_argument("--recovery", action="store_true", help="Use toy_blocks/recovery_state_machine.py: miss the green bridge on purpose, then re-grasp it")
     parser.add_argument("generate_args", nargs=argparse.REMAINDER, help="Original generate.py arguments after --")
     args = parser.parse_args()
     profile = read_profile(args.config)
@@ -102,6 +103,12 @@ def main() -> None:
     # reached by help, print-plan or offline preparation checks.
     spec.loader.exec_module(module)
     original = module.parse_env_cfg
+    if args.recovery:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from recovery_state_machine import ToyBlocksRecoveryStateMachine
+
+        module.TASK_REGISTRY[TASK] = (ToyBlocksRecoveryStateMachine, module.TASK_REGISTRY[TASK][1])
+        print("[generate_positions] recovery state machine: deliberate miss + re-grasp of green_block", flush=True)
 
     def prepared_cfg(task, *rest, **kwargs):
         if task != TASK:
