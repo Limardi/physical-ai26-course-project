@@ -35,7 +35,7 @@ train_one() {
     --policy.type=act --policy.device=cuda \
     --policy.chunk_size=50 --policy.n_action_steps=50 \
     --policy.push_to_hub=false \
-    --batch_size="$TRAIN_BATCH" --num_workers=4 --steps="$TRAIN_STEPS" --save_freq=5000 \
+    --batch_size="$TRAIN_BATCH" --num_workers="${TRAIN_WORKERS:-4}" --dataset.video_backend="${TRAIN_VIDEO_BACKEND:-torchcodec}" --steps="$TRAIN_STEPS" --save_freq=5000 \
     --eval_freq=0 --seed=7 --wandb.enable="$TRAIN_WANDB" --wandb.project=toy-blocks \
     --output_dir="outputs/train/$job" --job_name="$job"
 }
