@@ -80,7 +80,13 @@ least 2 episodes.
 | Baseline ACT, 10k steps, batch 8 | Loss 7.15 -> 0.108. 13.5 min on L40S. Quick tests 0/5 and 0/3 |
 | Baseline ACT, 50k steps, batch 8 | 1 h 09 min on L40S. **Official evaluation: 0/50 (0%)** |
 | Round 2 data (evaluation layout), 64 attempts, 4 envs, seed 7 | **47 episodes** saved (73%). Coverage **met, 12/12 cells** |
-| v2 ACT on round 2 data | **Not trained yet** (next step) |
+| v2 ACT, 50k steps, batch 8 (47 demos) | Loss 0.037. **Official evaluation: 12/50 (24%)** |
+| v3 data (±5 cm, full evaluation lighting) | 49 new episodes; v2+v3 dataset = **96 episodes**. Coverage met: positions 12/12 (both specs), lighting 9/9 |
+| v2 with re-planning every 10 steps | 0/28, stopped early (robot barely moves) |
+| v2+v3 ACT, 50k steps, batch 8 (96 demos) | **Official evaluation running: 10/35 so far** |
+
+All official evaluations: 50 trials, seed 42, on the RTX 5090 server. See
+"Results 19 Dec" below for the analysis.
 
 Training used W&B off (`TRAIN_WANDB=false`; W&B init timed out on the VM), so
 loss values come from the training logs, not W&B.
@@ -196,3 +202,36 @@ All commands from the repository root. `docker exec -it isaaclab-glowsai-l40s ba
 5. Evaluate v2+v3 the same way (`v2v3-evaluation`), then the better model with re-planning every 10 steps: `bash toy_blocks/run_eval.sh <ckpt> <best>-h10-evaluation 10`
 6. Coverage: `store.py ingest` the v2v3 dataset and `verify` it against both `object_pose_eval_v1.ttl` (eval area) and `object_pose_eval_v3.ttl` (wider ±5 cm area).
 7. Upload datasets, models, logs and videos to Hugging Face, then release the instance.
+
+## Results 19 Dec (v2, v2+v3)
+
+Machines: training on the lab RTX PRO 6000 (`pro6000`; Isaac Sim crashes on its
+595 driver, so training only), recording and evaluation on the RTX 5090 server
+(`vmlab831`, tmux session `tb`). GPU users: Vincent and Jo.
+Run all evaluations on the same machine: identical trials gave 6/20 on a local
+RTX 5070 and 2/20 on the 5090.
+
+| Model | Demos | Frames | Passes over the data (50k × batch 8) | Official result |
+|---|---|---|---|---|
+| Baseline | 65 (default layout) | 157,625 | ~2.5 | 0/50 |
+| v2 | 47 | 113,975 | ~3.5 | 12/50 (24%) |
+| v2+v3 | 96 | 232,800 | ~1.7 | 10/35 so far (running) |
+
+Findings (from the rollout videos; `toy_blocks/blocks_in_box.py` counts blocks
+in the box on each video's last front frame):
+
+- **All or nothing.** v2: 36 trials ended with 0 blocks in the box, 2 with 2,
+  12 with 3. If the first block (green bridge) is picked, the rest usually follow.
+- **The first grasp is the bottleneck.** Typical failure: the gripper lands a
+  few cm off, nudges or rotates the bridge, then hovers until the 60 s timeout.
+  No demo shows a rotated bridge or a retry.
+- **Lighting matters, mostly brightness.** v2 (all 50): dark 1/14, medium 8/22
+  (its training range), bright 3/14. On the same first 29 trials v2+v3 scored
+  9/29 vs v2 5/29, gaining most in dark, warm and cool light.
+- **Re-planning every 10 steps** (`run_eval.sh <ckpt> <name> 10`) made it worse.
+
+Possible next runs: action chunk 100 (ACT paper default), temporal ensembling,
+100k training steps (LeRobot reference; v2+v3 only saw its data ~1.7 times).
+
+Not yet on Hugging Face: v2+v3 dataset, v2 and v2+v3 models, today's logs and
+videos (need `hf auth login` on `vmlab831`).
