@@ -25,7 +25,7 @@ export TRAIN_STEPS="${TRAIN_STEPS:-10000}"
 export TRAIN_WANDB="${TRAIN_WANDB:-true}"
 
 train_one() {
-  local data="$1" job="$2"
+  local data="$1" job="$2"  # extra args after these two go to lerobot-train
   if [ -e "outputs/train/$job" ]; then
     echo "outputs/train/$job already exists; choose a new job name" >&2
     return 1
@@ -37,7 +37,7 @@ train_one() {
     --policy.push_to_hub=false \
     --batch_size="$TRAIN_BATCH" --num_workers="${TRAIN_WORKERS:-4}" --dataset.video_backend="${TRAIN_VIDEO_BACKEND:-torchcodec}" --steps="$TRAIN_STEPS" --save_freq=5000 \
     --eval_freq=0 --seed=7 --wandb.enable="$TRAIN_WANDB" --wandb.project=toy-blocks \
-    --output_dir="outputs/train/$job" --job_name="$job"
+    --output_dir="outputs/train/$job" --job_name="$job" "${@:3}"
 }
 
 echo "HF_USER=$HF_USER TASK=$TASK BASE_DATA=$BASE_DATA IMP_DATA=$IMP_DATA V2V3_DATA=$V2V3_DATA"
