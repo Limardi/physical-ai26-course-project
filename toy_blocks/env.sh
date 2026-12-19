@@ -33,7 +33,7 @@ train_one() {
   lerobot-train \
     --dataset.repo_id="$HF_USER/$data" --dataset.root="datasets/$HF_USER/$data" \
     --policy.type=act --policy.device=cuda \
-    --policy.chunk_size=50 --policy.n_action_steps=50 \
+    --policy.chunk_size="${TRAIN_CHUNK:-50}" --policy.n_action_steps="${TRAIN_CHUNK:-50}" \
     --policy.push_to_hub=false \
     --batch_size="$TRAIN_BATCH" --num_workers="${TRAIN_WORKERS:-4}" --dataset.video_backend="${TRAIN_VIDEO_BACKEND:-torchcodec}" --steps="$TRAIN_STEPS" --save_freq=5000 \
     --eval_freq=0 --seed=7 --wandb.enable="$TRAIN_WANDB" --wandb.project=toy-blocks \
