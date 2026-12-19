@@ -1,6 +1,6 @@
 # Toy Blocks Collection: results and where to see them
 
-Status 19 Dec 2026, 17:15. Details and commands: `toy_blocks/README.md`.
+Status 19 Dec 2026, 21:10. Details and commands: `toy_blocks/README.md`.
 
 ## 1. Data collection
 
@@ -32,13 +32,15 @@ Only successful attempts are saved. All demos are 60 fps, ~40 s each.
 | v2 | 47 demos, 50k steps | **12/50 (24%)** |
 | v2, re-plan every 10 steps | same model | 0/28, stopped early |
 | v2+v3 | 96 demos, 50k steps | **13/50 (26%)** |
-| all3 + image augmentation | 161 demos, 100k steps | training; result ~20:20 |
+| **all3 + image augmentation** | 161 demos, 100k steps | **17/50 (34%), best so far** |
 
 What the videos show:
 
 - **All or nothing.** v2: 36 trials 0 blocks in the box, 2 trials 2 blocks, 12 trials all 3. v2+v3: 37 with 0, 13 with 3.
 - **The first grasp (green bridge) is the bottleneck.** The gripper lands a few cm off, nudges or turns the bridge, then hovers until the 60 s timeout. No demo shows a recovery.
-- **More data and full lighting barely helped** (12 → 13). Dark light 1/14 → 3/14, cool 2/13 → 4/13, medium 8/22 → 7/22. These are small numbers per group.
+- **all3 + augmentation is the best model: 17/50.** It solved 8 trials no earlier model solved (0, 3, 10, 11, 16, 22, 25, 38) and lost 5 that v2+v3 solved (12, 20, 26, 27, 44). 24 trials were never solved by any model. It changed data, augmentation and training length at once, so the gain cannot be pinned on one of them.
+- By lighting, all3 gained most in dark (5/14, vs v2 1/14 and v2+v3 3/14) and bright light (5/14, vs 3/14 and 3/14); medium stayed 7/22.
+- **v2+v3 alone barely helped** (12 → 13). Dark light 1/14 → 3/14, cool 2/13 → 4/13, medium 8/22 → 7/22. These are small numbers per group.
 
 **Where to see it**
 
@@ -48,6 +50,7 @@ What the videos show:
 | v2 per-trial log and 50 videos | 5090: `outputs/rollout/20261219-124335.jsonl`, `outputs/rollout_videos/20261219-124335/` | server only |
 | v2 re-plan 10 | 5090: `outputs/rollout/20261219-133039.jsonl`, `outputs/rollout_videos/20261219-133039/` | server only |
 | v2+v3 per-trial log and 50 videos | 5090: `outputs/rollout/20261219-144139.jsonl`, `outputs/rollout_videos/20261219-144139/` | server only |
+| all3 + aug per-trial log and 50 videos | 5090: `outputs/rollout/20261219-193034.jsonl`, `outputs/rollout_videos/20261219-193034/` | server only |
 | Selected clips (v2 test, re-plan 10, v3 demos) | Vincent's PC: `D:\uni\Homework\physicalAI\final-project\demo_videos\` | local |
 | Training and evaluation logs | 5090: `toy_blocks/logs/` | server only |
 
@@ -59,4 +62,3 @@ Count blocks in the box for a whole run:
 ## 3. Still to do
 
 - Upload v2+v3 and all3 data, the v2, v2+v3 and all3 models, logs and videos to Hugging Face (needs `hf auth login` on the 5090), and make `toy-blocks-results` public.
-- Add the all3 result here when the evaluation finishes.

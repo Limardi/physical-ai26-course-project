@@ -84,7 +84,7 @@ least 2 episodes.
 | v3 data (±5 cm, full evaluation lighting) | 49 new episodes; v2+v3 dataset = **96 episodes**. Coverage met: positions 12/12 (both specs), lighting 9/9 |
 | v2 with re-planning every 10 steps | 0/28, stopped early (robot barely moves) |
 | v2+v3 ACT, 50k steps, batch 8 (96 demos) | **Official evaluation: 13/50 (26%)** |
-| All 3 datasets + image augmentation, 100k steps (161 demos) | Training (run 4 below) |
+| All 3 datasets + image augmentation, 100k steps (161 demos) | **Official evaluation: 17/50 (34%), best so far** (run 4 below) |
 
 All official evaluations: 50 trials, seed 42, on the RTX 5090 server. See
 "Results 19 Dec" below for the analysis.
@@ -234,7 +234,7 @@ in the box on each video's last front frame):
   The per-cell numbers are small, so treat these as trends.
 - **Re-planning every 10 steps** (`run_eval.sh <ckpt> <name> 10`) made it worse.
 
-### Run 4 (in progress): all 3 datasets + image augmentation, 100k steps
+### Run 4: all 3 datasets + image augmentation, 100k steps: 17/50 (34%)
 
 - Data: baseline + v2 + v3 merged into `toy-blocks-all3` (161 episodes,
   390,425 frames). The baseline's other layout adds grasp variety.
@@ -242,7 +242,9 @@ in the box on each video's last front frame):
   saturation, hue, sharpness. No affine shift/rotation: the cameras are fixed
   and a shifted image would teach wrong block positions.
 - 100k steps (~2 passes over the data); started 16:58 on the 5090, evaluation
-  follows automatically (~20:20).
+  followed automatically. Training loss 0.033. Evaluation log
+  `outputs/rollout/20261219-193034.jsonl`: 17/50, 8 trials solved that no
+  earlier model solved.
 - Caveat: data, augmentation and steps change together, so a gain cannot be
   pinned on one of them.
 
