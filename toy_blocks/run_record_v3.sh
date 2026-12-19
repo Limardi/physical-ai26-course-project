@@ -5,7 +5,7 @@
 # v2 itself is left untouched. Seed 11 (v2 used 7) so the samples differ from v2.
 # Run inside the simulator container:  bash toy_blocks/run_record_v3.sh [num_attempts]
 set -o pipefail
-cd /workspace/physicalai
+cd "$(dirname "$0")/.."  # repository root (container /workspace/physicalai or a host clone)
 export HF_USER="${HF_USER:-VLimardi}"
 source toy_blocks/env.sh
 attempts="${1:-64}"

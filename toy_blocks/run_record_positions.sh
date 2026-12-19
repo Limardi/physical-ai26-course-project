@@ -3,7 +3,7 @@
 # Same settings as the baseline recording except the start positions: 4 envs, seed 7, headless, cameras.
 # Run inside the simulator container:  bash toy_blocks/run_record_positions.sh [num_attempts]
 set -o pipefail
-cd /workspace/physicalai
+cd "$(dirname "$0")/.."  # repository root (container /workspace/physicalai or a host clone)
 export HF_USER="${HF_USER:-VLimardi}"
 source toy_blocks/env.sh
 attempts="${1:-64}"

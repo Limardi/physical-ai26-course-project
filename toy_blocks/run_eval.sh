@@ -4,7 +4,7 @@
 # The optional action horizon re-plans every N steps instead of every 50 (rollout.py --policy_action_horizon).
 # Example: bash toy_blocks/run_eval.sh outputs/train/toy-blocks-act-baseline-v1/checkpoints/last/pretrained_model baseline-evaluation
 set -o pipefail
-cd /workspace/physicalai
+cd "$(dirname "$0")/.."  # repository root (container /workspace/physicalai or a host clone)
 export HF_USER="${HF_USER:-VLimardi}"
 source toy_blocks/env.sh
 ckpt="$1"
