@@ -84,6 +84,7 @@ least 2 episodes.
 | v3 data (±5 cm, full evaluation lighting) | 49 new episodes; v2+v3 dataset = **96 episodes**. Coverage met: positions 12/12 (both specs), lighting 9/9 |
 | v2 with re-planning every 10 steps | 0/28, stopped early (robot barely moves) |
 | v2+v3 ACT, 50k steps, batch 8 (96 demos) | **Official evaluation: 13/50 (26%)** |
+| All 3 datasets + image augmentation, 100k steps (161 demos) | Training (run 4 below) |
 
 All official evaluations: 50 trials, seed 42, on the RTX 5090 server. See
 "Results 19 Dec" below for the analysis.
@@ -232,6 +233,36 @@ in the box on each video's last front frame):
   light: 2/13 -> 4/13; medium brightness (v2's training range): 8/22 -> 7/22.
   The per-cell numbers are small, so treat these as trends.
 - **Re-planning every 10 steps** (`run_eval.sh <ckpt> <name> 10`) made it worse.
+
+### Run 4 (in progress): all 3 datasets + image augmentation, 100k steps
+
+- Data: baseline + v2 + v3 merged into `toy-blocks-all3` (161 episodes,
+  390,425 frames). The baseline's other layout adds grasp variety.
+- Image augmentation during training (on the fly): brightness, contrast,
+  saturation, hue, sharpness. No affine shift/rotation: the cameras are fixed
+  and a shifted image would teach wrong block positions.
+- 100k steps (~2 passes over the data); started 16:58 on the 5090, evaluation
+  follows automatically (~20:20).
+- Caveat: data, augmentation and steps change together, so a gain cannot be
+  pinned on one of them.
+
+Commands (repository root, on the 5090):
+
+```bash
+HF_LEROBOT_HOME=$PWD/datasets lerobot-edit-dataset --repo_id VLimardi/toy-blocks-all3 \
+  --operation.type merge \
+  --operation.repo_ids '["VLimardi/toy-blocks-baseline-v1", "VLimardi/toy-blocks-position-v2v3"]'
+# merge: do not pass --root, it would load every source from the same folder
+export HF_USER=VLimardi; source toy_blocks/env.sh
+TFS='{"brightness": {"weight": 1.0, "type": "ColorJitter", "kwargs": {"brightness": [0.8, 1.2]}}, "contrast": {"weight": 1.0, "type": "ColorJitter", "kwargs": {"contrast": [0.8, 1.2]}}, "saturation": {"weight": 1.0, "type": "ColorJitter", "kwargs": {"saturation": [0.5, 1.5]}}, "hue": {"weight": 1.0, "type": "ColorJitter", "kwargs": {"hue": [-0.05, 0.05]}}, "sharpness": {"weight": 1.0, "type": "SharpnessJitter", "kwargs": {"sharpness": [0.5, 1.5]}}}'
+TRAIN_WANDB=false TRAIN_STEPS=100000 TRAIN_VIDEO_BACKEND=pyav TRAIN_WORKERS=8 \
+  train_one toy-blocks-all3 toy-blocks-act-all3-aug \
+  --dataset.image_transforms.enable=true --dataset.image_transforms.tfs="$TFS"
+bash toy_blocks/run_eval.sh outputs/train/toy-blocks-act-all3-aug/checkpoints/last/pretrained_model all3-aug-evaluation
+```
+
+(`--dataset.image_transforms.tfs.affine.weight=0` is rejected by the parser,
+hence the full `tfs` dict.)
 
 Possible next runs: action chunk 100 (ACT paper default), temporal ensembling,
 100k training steps (LeRobot reference; v2+v3 only saw its data ~1.7 times).
