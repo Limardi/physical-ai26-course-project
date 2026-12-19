@@ -59,6 +59,14 @@ All 5090 paths are inside `~/physical-ai26-course-project/`. Videos are named `e
 Count blocks in the box for a whole run:
 `.venv-sim/bin/python toy_blocks/blocks_in_box.py outputs/rollout_videos/<timestamp>/*.mp4`
 
-## 3. Still to do
+## 3. Report figures (`toy_blocks/figures/`)
+
+- `training_loss.png`: training loss of v2, v2+v3 and all3 + aug, vs step and vs passes over the data
+  (`toy_blocks/plot_training_loss.py`, from the `lerobot-train` logs; the baseline log is in the private results repo).
+- `rollout_trial0_v2_vs_all3.png`: same trial 0, all3 + aug succeeds, v2 turns the green bridge and stalls.
+- `rollout_all3_failure_trial1.png`: typical all3 failure: the bridge is turned at the first grasp, then the arm hovers.
+  (`toy_blocks/rollout_screenshots.py`, 6 evenly spaced front-camera frames per video.)
+
+## 4. Still to do
 
 - Upload v2+v3 and all3 data, the v2, v2+v3 and all3 models, logs and videos to Hugging Face (needs `hf auth login` on the 5090), and make `toy-blocks-results` public.
