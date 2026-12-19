@@ -84,7 +84,9 @@ least 2 episodes.
 | v3 data (±5 cm, full evaluation lighting) | 49 new episodes; v2+v3 dataset = **96 episodes**. Coverage met: positions 12/12 (both specs), lighting 9/9 |
 | v2 with re-planning every 10 steps | 0/28, stopped early (robot barely moves) |
 | v2+v3 ACT, 50k steps, batch 8 (96 demos) | **Official evaluation: 13/50 (26%)** |
-| All 3 datasets + image augmentation, 100k steps (161 demos) | **Official evaluation: 17/50 (34%), best so far** (run 4 below) |
+| All 3 datasets + image augmentation, 100k steps (161 demos) | **Official evaluation: 17/50 (34%)** (run 4 below) |
+| Same, chunk size 100 (`TRAIN_CHUNK=100`) | **Official evaluation: 46/50 (92%), best** |
+| Same as run 4 + temporal ensembling / 50k checkpoint / + 63 recovery demos | 3/50, 0/50, 10/50 (see `toy_blocks/RESULTS.md`) |
 
 All official evaluations: 50 trials, seed 42, on the RTX 5090 server. See
 "Results 19 Dec" below for the analysis.
