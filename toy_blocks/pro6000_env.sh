@@ -7,6 +7,7 @@ NV="$HOME/opt/nvidia-595.91.07"; DEPS="$HOME/opt/simdeps"
 export LD_LIBRARY_PATH="$NV:$DEPS/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export VK_ICD_FILENAMES="$HOME/opt/icd/nvidia_icd.json"
 export __EGL_VENDOR_LIBRARY_DIRS="$HOME/opt/icd/egl:/usr/share/glvnd/egl_vendor.d"
-export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0}"   # booked GPU only
+# GPU choice: Isaac Lab --device cuda:0 (rendering + physics) and lerobot cuda = GPU 0, the booked one.
+# Do not set CUDA_VISIBLE_DEVICES: Kit then sees a CUDA/Vulkan mismatch and skips the GPU (renderer crash).
 export PATH="$HOME/.local/bin:$PATH"
 source scripts/sim_env.sh
